@@ -1,0 +1,198 @@
+{
+  "arquetipo": "cl.duoc:foro-microservicio-archetype:1.0.0",
+  "servicio": "foro-usuarios",
+  "puerto": 8081,
+  "commitDominio": "e12b497efc000eb4756db921f9752840bcbeb5b2",
+  "sha256PomBaseGenerado": "591819A1FBB6D640860B318EEDF5A7E0E683DFBD58EC6CEA99826E53854F3369",
+  "descripcion": "Base generada con Maven; dominio migrado del commit indicado. No atribuye generacion historica de Semana 2.",
+  "archivosDominio": [
+    {
+      "ruta": ".dockerignore",
+      "sha256": "19BBC1E82611231A3AD7D984923BDCE7DBF1544353215A06EB2C6D3C1B03C4E0"
+    },
+    {
+      "ruta": ".gitattributes",
+      "sha256": "BA797F9D1857EEA795DC43A641761806876265E6134B9CFDF81F22BA369BC832"
+    },
+    {
+      "ruta": "Dockerfile",
+      "sha256": "45639958513E4F7F20CCCDA536BDE8EA205D7A14ECA80D22A97A74AC2597AF4E"
+    },
+    {
+      "ruta": "README.md",
+      "sha256": "C3F7611A3420C67B4E9980F31A67FCA42EB90DC4C3717F06E836DC3C0923D21F"
+    },
+    {
+      "ruta": "database/01_estructura.sql",
+      "sha256": "31C8C237DA33F942236DBC73B71BCB4E137284B825943B51DFCE513457402171"
+    },
+    {
+      "ruta": "database/03_verificacion.sql",
+      "sha256": "37EA8EC976C0DFEBC4AE9F3F14F3F5FBF79D639422BCD25D481DD935D6C18761"
+    },
+    {
+      "ruta": "docker/healthcheck.sh",
+      "sha256": "5C36C3E35A969279303B9C2CF9409EE9024AC33D77C9334424EBDC55890BE591"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/ForoUsuariosApplication.java",
+      "sha256": "DE8095C627EEBF521920041B3A7EEEAF74AA422F46748EBD00E34809DAE562E6"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/bootstrap/AdministradorInitializer.java",
+      "sha256": "340AE3CA367318924AE6326DD33312D5B62A97E7B52C563FC65DC0519492E9E5"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/config/JsonConfig.java",
+      "sha256": "F12763E355553D1F6C983F494BFF2931DF569E1DB14D80A487334DC4E00BC923"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/config/PasswordConfig.java",
+      "sha256": "384118C445F8515E71BAA991E5892BA31EAB457972DDE1B0721A573B81279ECA"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/controller/AuthController.java",
+      "sha256": "34E5E80F9C3AE1747D17082A7691BB05185F5FD799EE5C6930722DEA9B3A29B2"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/controller/UsuarioController.java",
+      "sha256": "DF1B1F663FE1F24BF86611170F6F851313F7AF78AE10371C8D71B4F3387ED3F1"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/dto/ActualizarRolRequest.java",
+      "sha256": "789CD12698C7FC34A2518AB94D9E668480907785A304D1E6BF09B27664622F01"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/dto/ActualizarUsuarioRequest.java",
+      "sha256": "4F8BE5DAD86F42824826EA4BC8B5A1987361B5F27A0EB8D86B9896EB02361A05"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/dto/LoginRequest.java",
+      "sha256": "59308D244E5A2CD6CC4117D96B471E661CC36071AE0053FAAC3D5CB058CB4744"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/dto/LoginResponse.java",
+      "sha256": "7403E2548F2FBB3724BC21913B0E93188409038B67A963CCDB6F5521E1C924BC"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/dto/RegistroRequest.java",
+      "sha256": "2426A44DB04442E0BB24777FD330FAE52034E1D5546D3941C96EF300314BC917"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/dto/UsuarioResponse.java",
+      "sha256": "40866C59C54DE828D63941FC0727F5847B4A760C10D0D95D1118189797116E05"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/exception/ApiExceptionHandler.java",
+      "sha256": "5BEE697F0C0EF5E91EF10854D1DB4231F6F4E76A769047CB422C256A2216C95C"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/exception/CorreoDuplicadoException.java",
+      "sha256": "2FB6F2CEF8FF014519F19B2BAD759BC9E3783A47A5AF078897E0AEFBB5555842"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/exception/UltimoAdministradorException.java",
+      "sha256": "C4EE74D5CEA292D43148B9CF93016E38E0F8B5AB66F6516C0875BC8BDC8E3B9D"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/exception/UsuarioNoEncontradoException.java",
+      "sha256": "66E9462DF566BA98F8B42F0AC9C3D9168C7A92EEE662A44C24226E27C53BE699"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/model/Rol.java",
+      "sha256": "2AA92BB485FFE4241FE096A5ACB150709500ACFC68D25FBCC804883331C62FD1"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/model/Usuario.java",
+      "sha256": "5A888E8441A4355D24840C1F495E6ABF921A86A45C93C261C3161A5027A9E7AD"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/repository/UsuarioRepository.java",
+      "sha256": "170AC6BAF4424444F2A5679EA7FFA437D644DE892D6E19F8D335F2B1141439AE"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/security/ApiSecurityErrorWriter.java",
+      "sha256": "824F5AF7409ECBFED7318ECC177E0A33BA54189D0FD95354DEA3B0FECBF9AEFB"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/security/BearerTokenFilter.java",
+      "sha256": "5E6728C73F3DDC5A3CD71ECEDF22301BC39A3930220097C232F6E9F0656339B8"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/security/JwtService.java",
+      "sha256": "9A9D3746C9CDE687D4ACD57356C9F9B0B6A871873805043D4D10406B5AE31757"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/security/SecurityConfig.java",
+      "sha256": "C9D480F351F11981CE740C216005A7268516F5BA8BBD9D2F302B1A4CD05A3FB4"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/service/AuthService.java",
+      "sha256": "F2C4FDCE258669C8069BD6C4267EEDC20B7D8D18D6A8CAAC615BF96DE08A2FF0"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/service/UsuarioService.java",
+      "sha256": "38F5BB0D4E2CEFDBA459ABB1D5A3AAAD0373F27FD5E2272ED49EECF815828225"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/validation/PasswordUtf8.java",
+      "sha256": "D0D90692C303AADC5FA3D394E0A0A2590A79602E78A88E33A2C9FC70C0A8D5F7"
+    },
+    {
+      "ruta": "src/main/java/cl/duoc/forousuarios/validation/PasswordUtf8Validator.java",
+      "sha256": "858D57D4A0B82E3FD06E6E851DB4F538C4068050F9A5A5584DB1E7AF5B7473F6"
+    },
+    {
+      "ruta": "src/main/resources/application-local.properties",
+      "sha256": "382DB71E5152F47BE7272156C50A675E04D285D43EF15BC28022E7DB7061AA06"
+    },
+    {
+      "ruta": "src/main/resources/application-oracle.properties",
+      "sha256": "A60EB8DA3CA73839FAD5B4F461693A5DB8BF36A902FF36E95123E49D179A1D7F"
+    },
+    {
+      "ruta": "src/main/resources/application.properties",
+      "sha256": "7031E04938E7D941D28A218AD9AE6D1F33B7D6DC51D563EBC7E36D8212E6026B"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/AdministradorConcurrenteTest.java",
+      "sha256": "D67533A7817E4424131997D0D1796DB27BC949EBD116B710D4A9B000E4826B6C"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/AdministradorInitializerTest.java",
+      "sha256": "F0F4DDF27EEF9959556F7DCA0F1FE5B247C928CE35B78D242C052261DEF2038F"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/AplicacionTest.java",
+      "sha256": "D017F1733B73A3FE334FA44CB3CCE98ED4A4FE4C8BF8F355B83C48ECE8605132"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/AuthApiTest.java",
+      "sha256": "598E44A119AC4AF8AC0BCB9B44A6CE5F6DA50CE9BBC05C48D1BBA5AA06BC5334"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/BootstrapDeshabilitadoTest.java",
+      "sha256": "CFBCEADCFF4481CD97B64708B8605E9B2268EE543BA98BAB427F20A0FA3816F4"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/JwtServiceTest.java",
+      "sha256": "86110AF553D92ED3F06F18E2941608107EAAF728273F4A54065B5D33B1A9E784"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/RegistroApiTest.java",
+      "sha256": "C8AFDFC917C4A6C9BFC931BE3B856191E56435BC45D3EEDC1EA7BF4CFA6241CA"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/UsuariosApiTest.java",
+      "sha256": "2E612CCDFF1A2F2EBEDD7E3423B6DA1B823A6A51DD9D35D01B894FB8F52AA8FB"
+    },
+    {
+      "ruta": "src/test/java/cl/duoc/forousuarios/support/JwtFixtures.java",
+      "sha256": "F04000A64171DE2781709E3C7D2ECBDB4E8DFBD5BBB62CF2672A74C6C94FD2FB"
+    },
+    {
+      "ruta": "src/test/resources/application-test.properties",
+      "sha256": "C65A33869128DAA95BEF2F5A4BADC0940C69EC09A1D7A3DB7247C3C4A4281CED"
+    }
+  ]
+}
