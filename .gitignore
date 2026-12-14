@@ -58,3 +58,7 @@ application-secrets.*
 # Base local en disco si se habilita posteriormente
 *.mv.db
 *.trace.db
+
+# Credenciales Windows y mensajes privados de recuperacion
+*.credential.xml
+*.eml

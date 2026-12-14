@@ -70,7 +70,7 @@ Remove-Item Env:ORACLE_PASSWORD
 
 Los valores de servicio, ruta y usuario del ejemplo son marcadores y deben ajustarse. Las variables no tienen credenciales predeterminadas. Spring Boot no carga `.env` automáticamente.
 
-Antes de iniciar con Oracle, ejecutar [database/01_estructura.sql](database/01_estructura.sql) como propietario del esquema propio de usuarios. El script crea USUARIOS y sus restricciones, sin eliminar tablas anteriores; se ejecuta una sola vez. Oracle usa `ddl-auto=validate` y no ejecuta SQL automáticamente.
+Antes de iniciar con Oracle, crear USUARIOS mediante [database/01_estructura.sql](database/01_estructura.sql) y aplicar la migración aditiva [database/04_recuperacion.sql](database/04_recuperacion.sql) como propietario del esquema. No volver a crear tablas existentes; el helper de recuperación verifica la estructura. Oracle usa `ddl-auto=validate` y no ejecuta SQL automáticamente.
 
 ## Registro de usuarios
 
@@ -80,7 +80,7 @@ POST `http://localhost:8081/api/auth/registro`, con Content-Type `application/js
 {
   "nombre": "Ana Pérez",
   "correo": "ana@example.test",
-  "password": "ClaveSoloEjemplo123"
+  "password": "ClaveSoloEjemplo123!"
 }
 ```
 
@@ -90,7 +90,7 @@ Reglas de entrada:
 
 - Nombre obligatorio, hasta 100 caracteres; se quitan espacios exteriores.
 - Correo obligatorio y válido, hasta 254 caracteres; se quitan espacios exteriores y se convierte a minúsculas antes de validar y guardar. La unicidad se exige también mediante una restricción de base de datos para cubrir solicitudes simultáneas.
-- Contraseña obligatoria, entre 8 y 72 bytes UTF-8. No se recorta ni normaliza; las letras acentuadas pueden ocupar más de un byte. BCrypt genera un hash con salt diferente por cuenta.
+- Contraseña obligatoria, entre 8 y 64 unidades UTF16, máximo 72 bytes UTF8; mayúscula, minúscula, número y símbolo, sin espacios. No se recorta ni normaliza; las tildes y emojis pueden ocupar más de un byte. BCrypt genera un hash con salt diferente por cuenta. Las mismas reglas se aplican a cambio de contraseña; login admite claves históricas.
 - Solo se aceptan nombre, correo y password como cadenas de texto. Campos desconocidos como rol, id, activo o passwordHash producen 400.
 
 Un correo repetido produce 409. JSON malformado, tipos incorrectos y validaciones incumplidas producen 400. Los errores usan `application/problem+json`, con status, title y detail; los de validación incluyen errors por campo. No se devuelven la contraseña ni su hash.
@@ -98,7 +98,7 @@ Un correo repetido produce 409. JSON malformado, tipos incorrectos y validacione
 Ejemplo PowerShell con el servidor iniciado:
 
 ```powershell
-$taskBody = @{ nombre = 'Ana Pérez'; correo = 'ana@example.test'; password = 'ClaveSoloEjemplo123' } | ConvertTo-Json
+$taskBody = @{ nombre = 'Ana Pérez'; correo = 'ana@example.test'; password = 'ClaveSoloEjemplo123!' } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri 'http://localhost:8081/api/auth/registro' `
     -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($taskBody))
 ```
@@ -108,7 +108,7 @@ Invoke-RestMethod -Method Post -Uri 'http://localhost:8081/api/auth/registro' `
 POST `http://localhost:8081/api/auth/login`, con correo y password como cadenas JSON. Responde 200 con accessToken, tokenType `Bearer`, expiresIn `900` y usuario (id, nombre, correo y rol).
 
 ```powershell
-$taskLoginBody = @{ correo = 'ana@example.test'; password = 'ClaveSoloEjemplo123' } | ConvertTo-Json
+$taskLoginBody = @{ correo = 'ana@example.test'; password = 'ClaveSoloEjemplo123!' } | ConvertTo-Json
 $taskLogin = Invoke-RestMethod -Method Post -Uri 'http://localhost:8081/api/auth/login' `
     -ContentType 'application/json' -Body $taskLoginBody
 Invoke-RestMethod -Uri 'http://localhost:8081/api/auth/me' `
@@ -117,11 +117,25 @@ Invoke-RestMethod -Uri 'http://localhost:8081/api/auth/me' `
 
 El correo se normaliza como en el registro; la contraseña se compara exactamente. Cuenta inexistente, inactiva o contraseña incorrecta devuelven el mismo error 401. Los datos de entrada inválidos producen 400.
 
-Solo POST registro y POST login son públicos. Las demás rutas requieren `Authorization: Bearer <token>`. La API no usa sesiones, cookies de autenticación, formulario de login ni HTTP Basic. Los errores de autenticación usan ProblemDetail y `WWW-Authenticate: Bearer`.
+POST registro, login, recuperacion y restablecer son públicos e ignoran un Bearer obsoleto. Las demás rutas requieren `Authorization: Bearer <token>`. La API no usa sesiones, cookies de autenticación, formulario de login ni HTTP Basic. Los errores de autenticación usan ProblemDetail y `WWW-Authenticate: Bearer`.
 
 El JWT utiliza HS256, issuer `foro-usuarios`, audiencia `foro-api`, sujeto igual al ID de usuario y vigencia de 900 segundos, con tolerancia temporal de 30 segundos. Firma inválida, vencimiento, ausencia de claims obligatorios o identificador inválido producen 401.
 
-Cada petición autenticada consulta la cuenta en la base. Una cuenta inactiva o eliminada deja de autorizar con sus tokens anteriores; un cambio de rol se refleja en la siguiente petición. `/api/auth/me` devuelve solo id, nombre, correo y rol. No hay refresh token. Un cambio de contraseña no revocará por sí solo los JWT ya emitidos antes de su vencimiento; cambiar la clave de firma invalida todos los tokens.
+Cada petición autenticada consulta la cuenta en la base. Una cuenta inactiva o eliminada deja de autorizar con sus tokens anteriores; un cambio de rol se refleja en la siguiente petición. `/api/auth/me` devuelve solo id, nombre, correo y rol. No hay refresh token. El JWT incluye una marca HMAC-SHA256 derivada del hash vigente, con separación de dominio: cambiar contraseña revoca todos los tokens anteriores sin exponer hash o clave. Los tokens previos a esta versión, sin marca, requieren un nuevo login.
+
+## Cambio personal de contraseña
+
+PUT /api/auth/password requiere Bearer y JSON con passwordActual/passwordNuevo. Verifica la clave actual bajo bloqueo y guarda un nuevo hash BCrypt. Responde 204 sin cuerpo y exige iniciar sesión de nuevo. Clave actual incorrecta o nueva igual a vigente devuelve 400 con errors.passwordActual/passwordNuevo, sin revocar la sesión válida. Campos desconocidos/tipos incorrectos o nueva clave que incumpla reglas producen 400. Nunca acepta un ID o rol en esta operación.
+
+La suite actual tiene 119 pruebas aprobadas, incluida recuperación por enlace. La comprobación con Oracle acredita además persistencia del cambio de clave y consumo único del enlace tras reinicios. La [guía de la candidata de Semana 8](https://github.com/felsalasc/foro-frontend/blob/semana8-2026-12-13-rc1/docs/semana8/README.md) reúne los componentes y el alcance de la evidencia.
+
+## Recuperación por enlace
+
+POST /api/auth/recuperacion {correo} devuelve 202 sin cuerpo: confirma admisión a cola, sin revelar existencia ni prometer entrega terminada. El trabajo genera un token aleatorio de 32 bytes con vencimiento 15 minutos, guarda solo SHA256 en RECUPERACIONES_PASSWORD y entrega un mensaje privado local. Un enlace por cuenta cada 60 segundos;10 solicitudes por IP real/minuto y executor 2 hilos/cola 32.429 limita solicitudes;503 indica indisponibilidad conocida antes de admitir. Fallos posteriores registran mensaje sin datos y revierten DB.
+
+POST /api/auth/restablecer {token,passwordNuevo} devuelve 204 al consumirlo atómicamente con la nueva clave. Vencido/usado/alterado/cuenta incompatible produce 400 genérico; nueva clave inválida produce 400 por campo sin consumir el enlace. Cambio de correo/clave o baja invalida la fila en su transacción. Se conserva el bloqueo usuario->recuperación, lectura refrescada, consumo único y revocación JWT.
+
+Para la demostración local, configurar APP_RECOVERY_OUTBOX con un directorio privado, APP_RECOVERY_FRONTEND_URL=http://127.0.0.1:4200 y SERVER_ADDRESS=127.0.0.1 antes de iniciar. El adaptador de archivos exige loopback/origen fijo, ACL propietario y ningún endpoint de lectura. Sin configuración devuelve 503. El propietario lee su mensaje local para abrir el enlace. Este canal no es SMTP por Internet; la futura publicación requiere una entrega para usuarios remotos. La documentación EXAMEN conserva el resultado detallado para el paquete de la asignatura.
 
 ## Gestión de cuentas y roles
 
@@ -135,7 +149,7 @@ Todas estas rutas requieren token. Las respuestas de cuenta incluyen solo id, no
 | DELETE /api/usuarios/{id} | Propietario o administrador | 204 sin cuerpo, cuenta desactivada |
 | PUT /api/usuarios/{id}/rol | Administrador | 200, rol actualizado |
 
-PUT de cuenta requiere nombre y correo; password es opcional. Omitirlo o enviar `null` conserva el hash actual. Si se proporciona una nueva contraseña, debe cumplir los límites del registro y no contener solo espacios. No se aceptan rol, activo o id en esta operación. Los correos se normalizan y su unicidad se conserva también al editar.
+PUT de cuenta requiere nombre y correo; password solo admite ausencia o null y conserva el hash. Cualquier valor no nulo produce 400: el cambio se realiza exclusivamente por /api/auth/password verificando la clave actual, también para un administrador. No se aceptan rol, activo o id en la edición general. Los correos se normalizan y su unicidad se conserva al editar.
 
 Ejemplo de cambio de rol: `{"rol":"ADMINISTRADOR"}` o `{"rol":"USUARIO"}`. Los valores numéricos, desconocidos o nulos producen 400. Una petición sin permiso devuelve 403; una cuenta inexistente o inactiva, 404; un correo duplicado o intento de quitar el último administrador activo, 409.
 

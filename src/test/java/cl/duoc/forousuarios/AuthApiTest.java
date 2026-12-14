@@ -37,7 +37,7 @@ class AuthApiTest {
     void loginEmiteTokenYMeDevuelveIdentidad() throws Exception {
         long id = registrar();
         var response = mvc.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
-                        .content(loginBody(" ANA@EXAMPLE.TEST ", "ClavePrueba123")))
+                        .content(loginBody(" ANA@EXAMPLE.TEST ", "ClavePrueba123!")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.expiresIn").value(900))
@@ -62,10 +62,10 @@ class AuthApiTest {
     void credencialesIncorrectasSonGenericas() throws Exception {
         long id = registrar();
         var incorrecta = loginError("ana@example.test", "Incorrecta123");
-        var ausente = loginError("ausente@example.test", "ClavePrueba123");
+        var ausente = loginError("ausente@example.test", "ClavePrueba123!");
         jdbc.update("UPDATE USUARIOS SET ACTIVO = 0 WHERE ID = ?", id);
         entityManager.clear();
-        var inactiva = loginError("ana@example.test", "ClavePrueba123");
+        var inactiva = loginError("ana@example.test", "ClavePrueba123!");
         assertThat(ausente.get("detail")).isEqualTo(incorrecta.get("detail"));
         assertThat(inactiva.get("detail")).isEqualTo(incorrecta.get("detail"));
         assertThat(incorrecta.toString()).doesNotContain("Incorrecta123", "PASSWORD_HASH", "ana@example.test");
@@ -142,7 +142,7 @@ class AuthApiTest {
 
     @Test
     void loginNoTruncaPasswordSuperiorA72Bytes() throws Exception {
-        String password = "á".repeat(36);
+        String password = "Aa1!" + "á".repeat(34);
         mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
                         .content(mapper.writeValueAsString(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", password))))
                 .andExpect(status().isCreated());
@@ -153,7 +153,7 @@ class AuthApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{}", "null", "{", "{\"correo\":\"ana@example.test\",\"password\":12345678}",
-            "{\"correo\":\"ana@example.test\",\"password\":\"ClavePrueba123\",\"rol\":\"ADMINISTRADOR\"}"})
+            "{\"correo\":\"ana@example.test\",\"password\":\"ClavePrueba123!\",\"rol\":\"ADMINISTRADOR\"}"})
     void loginInvalidoEs400(String body) throws Exception {
         mvc.perform(post("/api/auth/login").contentType(APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
@@ -161,14 +161,14 @@ class AuthApiTest {
 
     private long registrar() throws Exception {
         var result = mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", "ClavePrueba123"))))
+                        .content(mapper.writeValueAsString(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", "ClavePrueba123!"))))
                 .andExpect(status().isCreated()).andReturn().getResponse();
         return mapper.readTree(result.getContentAsString()).get("id").asLong();
     }
 
     private String login() throws Exception {
         var result = mvc.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
-                        .content(loginBody("ana@example.test", "ClavePrueba123")))
+                        .content(loginBody("ana@example.test", "ClavePrueba123!")))
                 .andExpect(status().isOk()).andReturn().getResponse();
         return mapper.readTree(result.getContentAsString()).get("accessToken").asText();
     }

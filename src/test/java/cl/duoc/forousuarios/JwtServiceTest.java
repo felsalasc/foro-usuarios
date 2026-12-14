@@ -21,7 +21,7 @@ class JwtServiceTest {
 
     @Test
     void emiteTokenFirmadoConDuracionDe900Segundos() throws Exception {
-        String token = service.emitir(7L);
+        String token = service.emitir(7L, "hash-sintetico");
         var parsed = SignedJWT.parse(token);
         assertThat(parsed.getHeader().getAlgorithm().getName()).isEqualTo("HS256");
         var claims = parsed.getJWTClaimsSet();
@@ -29,13 +29,16 @@ class JwtServiceTest {
         assertThat(claims.getAudience()).containsExactly("foro-api");
         assertThat(claims.getExpirationTime().toInstant()).isEqualTo(NOW.plusSeconds(900));
         assertThat(claims.getIssueTime().toInstant()).isEqualTo(NOW);
-        assertThat(service.validar(token)).isEqualTo(7L);
+        assertThat(service.validar(token).id()).isEqualTo(7L);
+        assertThat(service.coincideCredencial(service.validar(token).credencial(), "hash-sintetico")).isTrue();
+        assertThat(service.coincideCredencial(service.validar(token).credencial(), "otro-hash")).isFalse();
+        assertThat(claims.toString()).doesNotContain("hash-sintetico");
     }
 
     @Test
     void toleranciaTemporalDe30SegundosSinEsperas() {
-        String token = service.emitir(7L);
-        assertThat(serviceAt(NOW.plusSeconds(929)).validar(token)).isEqualTo(7L);
+        String token = service.emitir(7L, "hash-sintetico");
+        assertThat(serviceAt(NOW.plusSeconds(929)).validar(token).id()).isEqualTo(7L);
         assertThatThrownBy(() -> serviceAt(NOW.plusSeconds(931)).validar(token)).isInstanceOf(JwtException.class);
     }
 
@@ -48,7 +51,7 @@ class JwtServiceTest {
 
     @Test
     void rechazaFirmaManipulada() {
-        String token = JwtFixtures.firmaManipulada(service.emitir(7L));
+        String token = JwtFixtures.firmaManipulada(service.emitir(7L, "hash-sintetico"));
         assertThatThrownBy(() -> service.validar(token)).isInstanceOf(JwtException.class);
     }
 

@@ -38,7 +38,7 @@ class RegistroApiTest {
     @Test
     void registroPersisteHashYDevuelve201() throws Exception {
         var response = mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
-                        .content(body(" Ana Pérez ", " ANA@EXAMPLE.TEST ", "ClavePrueba123")))
+                        .content(body(" Ana Pérez ", " ANA@EXAMPLE.TEST ", "ClavePrueba123!")))
                 .andExpect(status().isCreated())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").isNumber())
@@ -52,15 +52,15 @@ class RegistroApiTest {
         assertThat(id).isPositive();
         assertThat(response.getHeader("Location")).endsWith("/api/usuarios/" + id);
         String hash = jdbc.queryForObject("SELECT PASSWORD_HASH FROM USUARIOS WHERE ID = ?", String.class, id);
-        assertThat(hash).isNotEqualTo("ClavePrueba123").hasSize(60);
-        assertThat(new BCryptPasswordEncoder().matches("ClavePrueba123", hash)).isTrue();
+        assertThat(hash).isNotEqualTo("ClavePrueba123!").hasSize(60);
+        assertThat(new BCryptPasswordEncoder().matches("ClavePrueba123!", hash)).isTrue();
         assertThat(jdbc.queryForObject("SELECT ACTIVO FROM USUARIOS WHERE ID = ?", Integer.class, id)).isEqualTo(1);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"rol", "id", "activo", "passwordHash"})
     void registroRechazaCamposControladosPorServidor(String campo) throws Exception {
-        var datos = new HashMap<String, Object>(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", "ClavePrueba123"));
+        var datos = new HashMap<String, Object>(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", "ClavePrueba123!"));
         datos.put(campo, campo.equals("id") ? 999 : "ADMINISTRADOR");
         mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON).content(mapper.writeValueAsString(datos)))
                 .andExpect(status().isBadRequest())
@@ -73,7 +73,7 @@ class RegistroApiTest {
     void correoNormalizadoEsUnico() throws Exception {
         registrar("ana@example.test");
         mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
-                        .content(body("Otra Ana", " ANA@EXAMPLE.TEST ", "OtraClave123")))
+                        .content(body("Otra Ana", " ANA@EXAMPLE.TEST ", "OtraClave123!")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
         assertThat(cantidad()).isEqualTo(1);
@@ -85,7 +85,7 @@ class RegistroApiTest {
         var pool = Executors.newFixedThreadPool(2);
         var inicio = new CountDownLatch(1);
         try {
-            var requestBody = body("Concurrente", "concurrente@example.test", "ClavePrueba123");
+            var requestBody = body("Concurrente", "concurrente@example.test", "ClavePrueba123!");
             java.util.concurrent.Callable<Integer> tarea = () -> {
                 if (!inicio.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("No se inició la prueba concurrente");
                 return mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON).content(requestBody))
@@ -109,7 +109,7 @@ class RegistroApiTest {
     @ValueSource(strings = {"nombre", "correo", "password"})
     void obligatoriosInvalidos(String campo) throws Exception {
         for (String valor : new String[]{null, "", "   "}) {
-            var datos = new HashMap<String, Object>(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", "ClavePrueba123"));
+            var datos = new HashMap<String, Object>(Map.of("nombre", "Ana", "correo", "ana@example.test", "password", "ClavePrueba123!"));
             datos.put(campo, valor);
             mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON).content(mapper.writeValueAsString(datos)))
                     .andExpect(status().isBadRequest())
@@ -123,9 +123,9 @@ class RegistroApiTest {
 
     @Test
     void rechazaNombreLargoYCorreoInvalido() throws Exception {
-        for (String json : List.of(body("x".repeat(101), "ana@example.test", "ClavePrueba123"),
-                body("Ana", "no-es-correo", "ClavePrueba123"),
-                body("Ana", "a".repeat(243) + "@example.test", "ClavePrueba123"))) {
+        for (String json : List.of(body("x".repeat(101), "ana@example.test", "ClavePrueba123!"),
+                body("Ana", "no-es-correo", "ClavePrueba123!"),
+                body("Ana", "a".repeat(243) + "@example.test", "ClavePrueba123!"))) {
             mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON).content(json))
                     .andExpect(status().isBadRequest());
         }
@@ -144,7 +144,7 @@ class RegistroApiTest {
 
     @Test
     void aceptaPasswordDe72BytesSinTruncarlo() throws Exception {
-        String password = "á".repeat(36);
+        String password = "Aa1!" + "á".repeat(34);
         mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
                         .content(body("Ana", "ana@example.test", password)))
                 .andExpect(status().isCreated());
@@ -163,8 +163,8 @@ class RegistroApiTest {
     @ParameterizedTest
     @ValueSource(strings = {"{", "null",
             "{\"nombre\":\"Ana\",\"correo\":\"ana@example.test\",\"password\":12345678}",
-            "{\"nombre\":true,\"correo\":\"ana@example.test\",\"password\":\"ClavePrueba123\"}",
-            "{\"nombre\":12.5,\"correo\":\"ana@example.test\",\"password\":\"ClavePrueba123\"}"})
+            "{\"nombre\":true,\"correo\":\"ana@example.test\",\"password\":\"ClavePrueba123!\"}",
+            "{\"nombre\":12.5,\"correo\":\"ana@example.test\",\"password\":\"ClavePrueba123!\"}"})
     void rechazaJsonMalformadoOTiposIncorrectos(String json) throws Exception {
         mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON).content(json))
                 .andExpect(status().isBadRequest())
@@ -178,7 +178,7 @@ class RegistroApiTest {
 
     private void registrar(String correo) throws Exception {
         mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
-                        .content(body("Ana", correo, "ClavePrueba123")))
+                        .content(body("Ana", correo, "ClavePrueba123!")))
                 .andExpect(status().isCreated());
     }
 

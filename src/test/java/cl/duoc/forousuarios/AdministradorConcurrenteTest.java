@@ -110,14 +110,14 @@ class AdministradorConcurrenteTest {
 
     private long registrar(String correo) throws Exception {
         var response = mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
-                .content(mapper.writeValueAsString(Map.of("nombre", "Admin", "correo", correo, "password", "ClavePrueba123"))))
+                .content(mapper.writeValueAsString(Map.of("nombre", "Admin", "correo", correo, "password", "ClavePrueba123!"))))
                 .andExpect(status().isCreated()).andReturn().getResponse();
         return mapper.readTree(response.getContentAsString()).get("id").asLong();
     }
 
     private String login(String correo) throws Exception {
         var response = mvc.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
-                .content(mapper.writeValueAsString(Map.of("correo", correo, "password", "ClavePrueba123"))))
+                .content(mapper.writeValueAsString(Map.of("correo", correo, "password", "ClavePrueba123!"))))
                 .andExpect(status().isOk()).andReturn().getResponse();
         return mapper.readTree(response.getContentAsString()).get("accessToken").asText();
     }

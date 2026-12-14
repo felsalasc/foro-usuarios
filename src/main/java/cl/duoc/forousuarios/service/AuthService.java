@@ -37,13 +37,15 @@ public class AuthService {
             throw new BadCredentialsException("Credenciales inválidas");
         }
         Usuario usuario = encontrado.get();
-        return new LoginResponse(tokens.emitir(usuario.getId()), "Bearer", 900, respuesta(usuario));
+        return new LoginResponse(tokens.emitir(usuario.getId(), usuario.getPasswordHash()), "Bearer", 900, respuesta(usuario));
     }
 
     @Transactional(readOnly = true)
-    public UsuarioResponse identidad(Long id) {
-        Usuario usuario = repository.findById(id).filter(u -> Boolean.TRUE.equals(u.getActivo()))
+    public UsuarioResponse identidad(JwtService.IdentidadToken token) {
+        Usuario usuario = repository.findById(token.id()).filter(u -> Boolean.TRUE.equals(u.getActivo()))
                 .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
+        if (!tokens.coincideCredencial(token.credencial(), usuario.getPasswordHash()))
+            throw new BadCredentialsException("Credenciales inválidas");
         return respuesta(usuario);
     }
 

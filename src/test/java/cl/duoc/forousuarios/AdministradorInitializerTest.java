@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest(properties = {"app.bootstrap.enabled=true", "app.bootstrap.nombre=Administrador",
-        "app.bootstrap.correo=bootstrap@example.test", "app.bootstrap.password=ClaveBootstrap123",
+        "app.bootstrap.correo=bootstrap@example.test", "app.bootstrap.password=ClaveBootstrap123!",
         "spring.datasource.url=jdbc:h2:mem:bootstrap_test;MODE=Oracle;DB_CLOSE_DELAY=-1"})
 @ActiveProfiles({"local", "test"})
 class AdministradorInitializerTest {
@@ -31,7 +31,7 @@ class AdministradorInitializerTest {
     void creaAdministradorYRepetirNoDuplicaNiCambiaPassword() {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM USUARIOS", Long.class)).isEqualTo(1);
         String hash = jdbc.queryForObject("SELECT PASSWORD_HASH FROM USUARIOS", String.class);
-        assertThat(new BCryptPasswordEncoder().matches("ClaveBootstrap123", hash)).isTrue();
+        assertThat(new BCryptPasswordEncoder().matches("ClaveBootstrap123!", hash)).isTrue();
         assertThat(jdbc.queryForObject("SELECT ROL FROM USUARIOS", String.class)).isEqualTo("ADMINISTRADOR");
         initializer.run(new DefaultApplicationArguments());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM USUARIOS", Long.class)).isEqualTo(1);
@@ -43,10 +43,10 @@ class AdministradorInitializerTest {
     void noPromueveCuentaExistenteNiReemplazaSuPassword() {
         jdbc.update("UPDATE USUARIOS SET ROL = 'USUARIO'");
         assertThatThrownBy(() -> usuarios.crearAdministradorInicial(
-                new RegistroRequest("Otro", "bootstrap@example.test", "NuevaClave123")))
+                new RegistroRequest("Otro", "bootstrap@example.test", "NuevaClave123!")))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(jdbc.queryForObject("SELECT ROL FROM USUARIOS", String.class)).isEqualTo("USUARIO");
-        assertThat(new BCryptPasswordEncoder().matches("ClaveBootstrap123",
+        assertThat(new BCryptPasswordEncoder().matches("ClaveBootstrap123!",
                 jdbc.queryForObject("SELECT PASSWORD_HASH FROM USUARIOS", String.class))).isTrue();
     }
 
@@ -56,7 +56,7 @@ class AdministradorInitializerTest {
         var runner = new AdministradorInitializer(usuarios, validator,
                 campo.equals("nombre") ? "" : "Administrador",
                 campo.equals("correo") ? "correo-invalido" : "nuevo@example.test",
-                campo.equals("password") ? "corta" : "ClaveBootstrap123");
+                campo.equals("password") ? "corta" : "ClaveBootstrap123!");
         assertThatThrownBy(() -> runner.run(new DefaultApplicationArguments())).isInstanceOf(IllegalStateException.class);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM USUARIOS", Long.class)).isEqualTo(1);
     }

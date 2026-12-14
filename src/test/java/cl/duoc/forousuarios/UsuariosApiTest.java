@@ -43,8 +43,8 @@ class UsuariosApiTest {
         otroId = registrar("otro@example.test");
         jdbc.update("UPDATE USUARIOS SET ROL = 'ADMINISTRADOR' WHERE ID = ?", adminId);
         em.clear();
-        adminToken = login("admin@example.test", "ClavePrueba123", 200);
-        usuarioToken = login("usuario@example.test", "ClavePrueba123", 200);
+        adminToken = login("admin@example.test", "ClavePrueba123!", 200);
+        usuarioToken = login("usuario@example.test", "ClavePrueba123!", 200);
     }
 
     @Test
@@ -88,18 +88,18 @@ class UsuariosApiTest {
                 .andExpect(jsonPath("$.correo").value("nuevo@example.test"))
                 .andExpect(jsonPath("$.rol").value("USUARIO"));
         assertThat(hash(usuarioId)).isEqualTo(hash);
-        login("nuevo@example.test", "ClavePrueba123", 200);
-        login("usuario@example.test", "ClavePrueba123", 401);
+        login("nuevo@example.test", "ClavePrueba123!", 200);
+        login("usuario@example.test", "ClavePrueba123!", 401);
     }
 
     @Test
-    void actualizarPasswordCambiaCredencialesYConservaTokenVigente() throws Exception {
+    void actualizarPerfilRechazaPasswordYConservaCredenciales() throws Exception {
         mvc.perform(put("/api/usuarios/" + usuarioId).header("Authorization", bearer(usuarioToken))
                         .contentType(APPLICATION_JSON).content(mapper.writeValueAsString(Map.of(
-                                "nombre", "Cuenta", "correo", "usuario@example.test", "password", "NuevaClave123"))))
-                .andExpect(status().isOk());
-        login("usuario@example.test", "ClavePrueba123", 401);
-        login("usuario@example.test", "NuevaClave123", 200);
+                                "nombre", "Cuenta", "correo", "usuario@example.test", "password", "NuevaClave123!"))))
+                .andExpect(status().isBadRequest());
+        login("usuario@example.test", "ClavePrueba123!", 200);
+        login("usuario@example.test", "NuevaClave123!", 401);
         mvc.perform(get("/api/auth/me").header("Authorization", bearer(usuarioToken))).andExpect(status().isOk());
     }
 
@@ -199,7 +199,7 @@ class UsuariosApiTest {
 
     private long registrar(String correo) throws Exception {
         var response = mvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(Map.of("nombre", "Cuenta", "correo", correo, "password", "ClavePrueba123"))))
+                        .content(mapper.writeValueAsString(Map.of("nombre", "Cuenta", "correo", correo, "password", "ClavePrueba123!"))))
                 .andExpect(status().isCreated()).andReturn().getResponse();
         return mapper.readTree(response.getContentAsString()).get("id").asLong();
     }

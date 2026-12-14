@@ -17,6 +17,22 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(RecoveryException.class)
+    public ResponseEntity<ProblemDetail> recuperacion(RecoveryException ex) {
+        var error=ProblemDetail.forStatusAndDetail(ex.status(),ex.getMessage());
+        error.setTitle("Recuperación de contraseña");
+        var response=ResponseEntity.status(ex.status());
+        if(ex.status()==HttpStatus.TOO_MANY_REQUESTS)response.header("Retry-After","60");
+        return response.body(error);
+    }
+    @ExceptionHandler(CambioPasswordException.class)
+    public ResponseEntity<ProblemDetail> cambioPassword(CambioPasswordException ex) {
+        ProblemDetail error = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Revisa los datos de contraseña");
+        error.setTitle("Datos inválidos");
+        error.setProperty("errors", Map.of(ex.campo(), ex.getMessage()));
+        return ResponseEntity.badRequest().body(error);
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ProblemDetail> accesoDenegado() {
         ProblemDetail error = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Permisos insuficientes");

@@ -1,6 +1,8 @@
 package cl.duoc.forousuarios.service;
 
 import cl.duoc.forousuarios.dto.RegistroRequest;
+import cl.duoc.forousuarios.dto.CambiarPasswordRequest;
+import cl.duoc.forousuarios.exception.CambioPasswordException;
 import cl.duoc.forousuarios.dto.ActualizarUsuarioRequest;
 import cl.duoc.forousuarios.dto.UsuarioResponse;
 import cl.duoc.forousuarios.exception.CorreoDuplicadoException;
@@ -9,6 +11,7 @@ import cl.duoc.forousuarios.exception.UltimoAdministradorException;
 import cl.duoc.forousuarios.model.Rol;
 import cl.duoc.forousuarios.model.Usuario;
 import cl.duoc.forousuarios.repository.UsuarioRepository;
+import cl.duoc.forousuarios.repository.RecuperacionRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.access.AccessDeniedException;
 import jakarta.persistence.EntityManager;
@@ -17,17 +20,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class UsuarioService {
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final EntityManager em;
+    private final RecuperacionRepository recuperaciones;
 
-    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder, EntityManager em) {
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder, EntityManager em, RecuperacionRepository recuperaciones) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.em = em;
+        this.recuperaciones = recuperaciones;
     }
 
     @Transactional
@@ -58,9 +64,24 @@ public class UsuarioService {
         if (!id.equals(actor.id())) exigirAdministradorVigente(actor);
         var duplicado = repository.findByCorreo(datos.correo());
         if (duplicado.isPresent() && !duplicado.get().getId().equals(id)) throw new CorreoDuplicadoException();
-        String hash = datos.password() == null ? null : passwordEncoder.encode(datos.password());
-        usuario.actualizar(datos.nombre(), datos.correo(), hash);
+        if (!usuario.getCorreo().equals(datos.correo())) recuperaciones.invalidarUsuario(id);
+        usuario.actualizar(datos.nombre(), datos.correo(), null);
         return respuesta(repository.saveAndFlush(usuario));
+    }
+
+    @Transactional
+    public void cambiarPassword(UsuarioResponse actor, CambiarPasswordRequest datos) {
+        Usuario usuario = activoBloqueado(actor.id());
+        if (datos.passwordActual().getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(datos.passwordActual(), usuario.getPasswordHash())) {
+            throw new CambioPasswordException("passwordActual", "La contraseña actual no es correcta");
+        }
+        if (passwordEncoder.matches(datos.passwordNuevo(), usuario.getPasswordHash())) {
+            throw new CambioPasswordException("passwordNuevo", "Elige una contraseña distinta de la actual");
+        }
+        usuario.actualizar(usuario.getNombre(), usuario.getCorreo(), passwordEncoder.encode(datos.passwordNuevo()));
+        recuperaciones.invalidarUsuario(usuario.getId());
+        repository.saveAndFlush(usuario);
     }
 
     @Transactional
@@ -71,6 +92,7 @@ public class UsuarioService {
         Usuario usuario = activoBloqueado(id);
         protegerUltimoAdministrador(usuario, true);
         usuario.desactivar();
+        recuperaciones.invalidarUsuario(usuario.getId());
         repository.saveAndFlush(usuario);
     }
 

@@ -32,7 +32,8 @@ public class BearerTokenFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         return "POST".equals(request.getMethod())
-                && (path.equals("/api/auth/registro") || path.equals("/api/auth/login"));
+                && (path.equals("/api/auth/registro") || path.equals("/api/auth/login")
+                    || path.equals("/api/auth/recuperacion") || path.equals("/api/auth/restablecer"));
     }
 
     @Override

@@ -1,6 +1,6 @@
 package cl.duoc.forousuarios.dto;
 
-import cl.duoc.forousuarios.validation.PasswordUtf8;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -13,7 +13,7 @@ public record ActualizarUsuarioRequest(
         @NotBlank(message = "El correo es obligatorio")
         @Email(message = "El correo debe tener un formato válido")
         @Size(max = 254, message = "El correo admite hasta 254 caracteres") String correo,
-        @PasswordUtf8 String password) {
+        @Null(message = "Usa la operación de cambio de contraseña con tu clave actual") String password) {
     public ActualizarUsuarioRequest {
         nombre = nombre == null ? null : nombre.strip();
         correo = correo == null ? null : correo.strip().toLowerCase(Locale.ROOT);
